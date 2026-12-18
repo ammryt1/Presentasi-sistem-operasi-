@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Debian GNU/Linux — Analisis Performa, Optimasi, dan Tren Riset</title>
+<meta name="description" content="Presentasi Sistem Operasi: Analisis Performa, Optimasi, dan Tren Riset Debian GNU/Linux — Ammar Jannavi (51250024), ITSB.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%230b0d14'/><path d='M55 18c-18 0-30 13-30 30 0 15 11 27 26 27 9 0 16-6 16-14 0-7-5-12-12-12-5 0-9 3-9 8' fill='none' stroke='%23ff2d6f' stroke-width='9' stroke-linecap='round'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0c13; --panel:#121624; --panel2:#171c2e; --line:#252b42;
+  --text:#eef1fa; --mut:#9aa3bf; --red:#ff2d6f; --red2:#ff7a45; --cyan:#3ee0cf; --gold:#ffc857;
+  --mono:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;
+  --sans:'Space Grotesk',system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#05060a;overflow:hidden;font-family:var(--sans);color:var(--text)}
+#viewport{position:fixed;inset:0;display:grid;place-items:center}
+#stage{width:1920px;height:1080px;position:relative;transform-origin:center center;background:var(--bg);overflow:hidden;flex:none}
+#stage::before{content:"";position:absolute;inset:0;background:
+  radial-gradient(900px 600px at 85% -10%,rgba(255,45,111,.22),transparent 60%),
+  radial-gradient(800px 600px at -5% 110%,rgba(62,224,207,.12),transparent 60%);
+  pointer-events:none}
+#stage::after{content:"";position:absolute;inset:0;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:80px 80px;opacity:.18;mask-image:radial-gradient(circle at 50% 50%,#000 0,transparent 75%);-webkit-mask-image:radial-gradient(circle at 50% 50%,#000 0,transparent 75%);pointer-events:none}
+.slide{position:absolute;inset:0;padding:90px 110px 110px;opacity:0;visibility:hidden;transform:translateX(60px);transition:opacity .55s ease,transform .55s ease,visibility 0s .55s;z-index:1}
+.slide.active{opacity:1;visibility:visible;transform:none;transition:opacity .55s ease,transform .55s ease}
+.slide.prev{transform:translateX(-60px)}
+.slide.active .a{animation:rise .7s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i,0)*90ms + 150ms)}
+@keyframes rise{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none}}
+
+.kicker{font-family:var(--mono);font-size:22px;letter-spacing:.18em;text-transform:uppercase;color:var(--red);display:flex;align-items:center;gap:16px}
+.kicker::before{content:"";width:48px;height:3px;background:var(--red);border-radius:2px}
+h1.t,h2.t{font-weight:700;letter-spacing:-.02em;line-height:1.05}
+h2.t{font-size:68px;margin:18px 0 44px}
+h2.t em{font-style:normal;color:var(--red)}
+.mut{color:var(--mut)}
+.mono{font-family:var(--mono)}
+
+/* cards */
+.card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:24px;padding:34px 38px;position:relative;overflow:hidden}
+.card h3{font-size:34px;font-weight:700;margin-bottom:6px;display:flex;align-items:center;gap:14px}
+.card .tag{font-family:var(--mono);font-size:18px;color:var(--cyan);letter-spacing:.08em;text-transform:uppercase}
+.card p,.card li{font-size:25px;line-height:1.42;color:#cfd5ea}
+.card ul{list-style:none;margin-top:14px;display:grid;gap:12px}
+.card li{padding-left:30px;position:relative}
+.card li::before{content:"";position:absolute;left:0;top:.62em;width:12px;height:12px;border-radius:3px;background:var(--red);transform:rotate(45deg) scale(.8)}
+.card b{color:#fff;font-weight:700}
+.ico{width:54px;height:54px;border-radius:16px;display:grid;place-items:center;font-size:28px;background:rgba(255,45,111,.14);border:1px solid rgba(255,45,111,.4);flex:none}
+.grid{display:grid;gap:28px}
+code.i{font-family:var(--mono);font-size:.82em;background:rgba(62,224,207,.1);color:var(--cyan);padding:2px 9px;border-radius:8px}
+
+/* slide 1 */
+#s1{display:flex;flex-direction:column;justify-content:center}
+.swirl{position:absolute;right:-180px;top:50%;width:980px;height:980px;transform:translateY(-50%);pointer-events:none}
+.swirl svg{width:100%;height:100%;animation:spin 60s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#s1 h1.t{font-size:176px;margin:26px 0 20px}
+#s1 h1.t span{background:linear-gradient(90deg,var(--red),var(--red2));-webkit-background-clip:text;background-clip:text;color:transparent}
+#s1 .sub{font-size:44px;color:#d7dcf0;max-width:1100px;line-height:1.25;font-weight:500}
+.who{margin-top:70px;display:flex;gap:26px;align-items:stretch}
+.who .box{border-left:4px solid var(--red);padding:6px 0 6px 24px}
+.who .n{font-size:38px;font-weight:700}
+.who .s{font-size:24px;color:var(--mut);margin-top:4px;font-family:var(--mono)}
+.term{position:absolute;bottom:90px;left:110px;font-family:var(--mono);font-size:24px;color:var(--mut)}
+.term b{color:var(--cyan);font-weight:400}
+.cursor{display:inline-block;width:14px;height:26px;background:var(--red);vertical-align:-4px;margin-left:6px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+
+/* slide 2 */
+.specs{grid-template-columns:repeat(3,1fr)}
+.spec{padding:32px 34px;min-height:240px}
+.spec .k{font-family:var(--mono);font-size:18px;color:var(--cyan);text-transform:uppercase;letter-spacing:.1em}
+.spec .v{font-size:31px;margin-top:10px;line-height:1.3;font-weight:500}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chip{font-family:var(--mono);font-size:19px;padding:5px 12px;border-radius:999px;border:1px solid var(--line);color:#cfd5ea;background:rgba(255,255,255,.03)}
+.lower{display:grid;grid-template-columns:1.05fr 1fr;gap:28px;margin-top:28px}.lower .card p{font-size:28px}
+.branches{display:grid;gap:14px;margin-top:16px}
+.br{display:flex;align-items:center;gap:20px;padding:22px 26px;border-radius:16px;background:rgba(255,255,255,.03);border:1px solid var(--line)}
+.br .dot{width:18px;height:18px;border-radius:50%;flex:none}
+.br .nm{font-weight:700;font-size:32px;width:160px}
+.br .ds{font-size:26px;color:var(--mut);line-height:1.3}
+.big-date{font-family:var(--mono);font-size:64px;font-weight:600;color:var(--red);letter-spacing:-.02em}
+
+/* slide 3 */
+.perf{grid-template-columns:repeat(3,1fr)}
+.perf .card{min-height:560px}
+.perf .card p{font-size:26px}
+.perf .card li{font-size:27px}.perf .card ul{gap:16px}
+.meter{display:grid;grid-template-columns:repeat(5,1fr);gap:18px;margin-top:28px}
+.m{border:1px solid var(--line);border-radius:18px;padding:24px 24px;background:rgba(255,255,255,.025)}
+.m .k{font-family:var(--mono);font-size:17px;color:var(--gold);text-transform:uppercase;letter-spacing:.08em}
+.m .v{font-size:25px;margin-top:8px;line-height:1.3;color:#d7dcf0}
+.cite{font-family:var(--mono);font-size:17px;color:var(--mut);margin-top:16px;display:block}
+
+/* slide 4 */
+.opt{grid-template-columns:1.1fr 1fr 1.05fr;align-items:stretch}
+.opt .card{padding:30px 32px}
+.opt li{font-size:27px}.opt ul{gap:18px}.opt .card{min-height:660px}
+.opt h3{font-size:36px}
+.code{background:#07090f;border:1px solid var(--line);border-radius:18px;overflow:hidden;margin-top:16px}
+.code .bar{display:flex;gap:8px;padding:12px 16px;background:#0d1019;border-bottom:1px solid var(--line);align-items:center}
+.code .bar i{width:13px;height:13px;border-radius:50%;display:block}
+.code .bar span{font-family:var(--mono);font-size:16px;color:var(--mut);margin-left:10px}
+.code pre{font-family:var(--mono);font-size:22px;line-height:1.75;padding:22px 20px;color:#cfd5ea;white-space:pre-wrap;overflow-wrap:anywhere}
+.code .c{color:#5f6a8c}.code .k{color:var(--red)}.code .n{color:var(--gold)}.code .s{color:var(--cyan)}
+.opt .note{font-size:25px;color:var(--mut);margin-top:14px;line-height:1.4}
+
+/* slide 5 table */
+table{width:100%;border-collapse:separate;border-spacing:0;font-size:26px;border:1px solid var(--line);border-radius:22px;overflow:hidden}
+th,td{padding:21px 28px;text-align:left;vertical-align:top;line-height:1.32}
+thead th{background:var(--panel2);font-size:24px;font-weight:700}
+thead th:nth-child(2){color:var(--red)}
+thead th:nth-child(3){color:var(--cyan)}
+tbody tr{background:rgba(255,255,255,.02)}
+tbody tr:nth-child(even){background:rgba(255,255,255,.045)}
+tbody td:first-child{font-family:var(--mono);font-size:19px;color:var(--gold);text-transform:uppercase;letter-spacing:.06em;width:230px;white-space:nowrap}
+tbody td{border-top:1px solid var(--line);color:#d4daee}
+.tnote{margin-top:26px;font-size:26px;color:var(--mut)}
+
+/* slide 6 */
+.trend{grid-template-columns:repeat(3,1fr)}
+.trend .card{padding:34px 38px;min-height:370px}
+.trend .num{position:absolute;right:26px;top:14px;font-family:var(--mono);font-size:84px;font-weight:600;color:rgba(255,255,255,.06)}
+.trend h3{font-size:36px;line-height:1.2;margin-bottom:12px;padding-right:60px}
+.trend p{font-size:26px;line-height:1.45}
+.trend .cite{margin-top:12px}
+
+/* slide 7 */
+.end{grid-template-columns:1.15fr 1fr;gap:34px}
+.conc{display:grid;gap:18px;margin-top:6px}
+.conc .row{display:flex;gap:22px;align-items:flex-start;padding:28px 30px;border-radius:20px;border:1px solid var(--line);background:rgba(255,255,255,.03)}
+.conc .row .nn{font-family:var(--mono);font-size:34px;color:var(--red);font-weight:600;line-height:1}
+.conc .row .tt{font-size:34px;font-weight:700}
+.conc .row .dd{font-size:25px;color:var(--mut);margin-top:4px;line-height:1.35}
+.refs ol{padding-left:30px;display:grid;gap:11px;margin-top:12px}
+.refs li{font-size:20px;line-height:1.38;color:#c3cae2;padding-left:6px}
+.refs li::before{display:none}
+.refs li::marker{color:var(--red);font-family:var(--mono)}
+.thanks{margin-top:40px;font-size:52px;font-weight:700}
+.thanks span{color:var(--red)}
+
+/* chrome */
+#progress{position:absolute;left:0;top:0;height:6px;background:linear-gradient(90deg,var(--red),var(--red2));width:0;transition:width .5s ease;z-index:5}
+#foot{position:absolute;left:110px;right:110px;bottom:34px;display:flex;justify-content:space-between;font-family:var(--mono);font-size:18px;color:#5f6a8c;z-index:5;letter-spacing:.06em}
+#nav{position:fixed;right:22px;bottom:18px;display:flex;gap:10px;z-index:20}
+#nav button{width:46px;height:46px;border-radius:14px;border:1px solid rgba(255,255,255,.15);background:rgba(18,22,36,.8);color:#fff;font-size:20px;cursor:pointer;backdrop-filter:blur(8px);transition:.2s}
+#nav button:hover{background:var(--red);border-color:var(--red)}
+#dots{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);display:flex;gap:10px;z-index:20}
+#dots i{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.2);cursor:pointer;transition:.3s}
+#dots i.on{background:var(--red);width:30px;border-radius:6px}
+@media print{#nav,#dots{display:none}}
+</style>
+</head>
+<body>
+<div id="viewport">
+<div id="stage">
+<div id="progress"></div>
+
+<!-- 1 -->
+<section class="slide" id="s1">
+  <div class="swirl" aria-hidden="true">
+    <svg viewBox="0 0 400 400" fill="none">
+      <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff2d6f"/><stop offset="1" stop-color="#ff7a45"/></linearGradient></defs>
+      <g stroke="url(#g)" stroke-linecap="round">
+        <path d="M250 70C170 58 98 112 98 195c0 76 58 130 130 130 56 0 98-38 98-92 0-46-34-80-78-80-34 0-60 22-60 52" stroke-width="10" opacity=".95"/>
+        <path d="M262 100C196 92 138 138 138 200c0 58 44 100 98 100 42 0 74-28 74-68 0-34-26-60-58-60-26 0-45 17-45 38" stroke-width="6" opacity=".55"/>
+        <path d="M272 128C222 124 178 160 178 204c0 38 30 66 66 66 28 0 50-19 50-45" stroke-width="3" opacity=".35"/>
+        <circle cx="200" cy="200" r="188" stroke-width="1.5" stroke-dasharray="3 12" opacity=".35"/>
+      </g>
+    </svg>
+  </div>
+  <div class="kicker a" style="--i:0">Sistem Operasi · Tugas Individu</div>
+  <h1 class="t a" style="--i:1"><span>Debian</span><br>GNU/Linux</h1>
+  <p class="sub a" style="--i:2">Analisis performa, optimasi, dan tren riset sistem operasi universal yang menopang server, cloud, dan desktop.</p>
+  <div class="who a" style="--i:3">
+    <div class="box"><div class="n">Ammar Jannavi</div><div class="s">NIM 51250024</div></div>
+    <div class="box"><div class="n">Informatika</div><div class="s">Institut Teknologi Sains Bandung · 2025/2026</div></div>
+  </div>
+  <div class="term a" style="--i:5"><b>$</b> apt install presentasi<span class="cursor"></span> &nbsp;<span style="color:#5f6a8c">// tekan → atau spasi untuk mulai</span></div>
+</section>
+
+<!-- 2 -->
+<section class="slide" id="s2">
+  <div class="kicker a" style="--i:0">01 · Pendahuluan</div>
+  <h2 class="t a" style="--i:1">Gambaran umum <em>Debian</em></h2>
+  <div class="grid specs">
+    <div class="card spec a" style="--i:2"><div class="k">Tipe kernel</div><div class="v">Monolitik modular (Linux Kernel)</div>
+      <div class="chips"><span class="chip">amd64</span><span class="chip">arm64</span><span class="chip">armhf</span><span class="chip">i386</span><span class="chip">ppc64el</span><span class="chip">s390x</span><span class="chip">riscv64</span></div></div>
+    <div class="card spec a" style="--i:3"><div class="k">Manajemen paket</div><div class="v">APT &amp; dpkg dengan format paket <code class="i">.deb</code></div></div>
+    <div class="card spec a" style="--i:4"><div class="k">Init system</div><div class="v">systemd (sejak Debian 8 Jessie); alternatif SysVinit &amp; OpenRC</div></div>
+  </div>
+  <div class="lower">
+    <div class="card a" style="--i:5">
+      <div class="tag">Sejarah &amp; filosofi</div>
+      <div class="big-date">16 Agustus 1993</div>
+      <p style="margin-top:8px">Ian Murdock mengumumkan Debian — nama dari <b>Deb</b>ra + <b>Ian</b>. Dipandu <b>Debian Social Contract</b> &amp; <b>DFSG</b>: bebas dijalankan, dipelajari, dimodifikasi, dan didistribusikan ulang.</p>
+      <p class="mut" style="margin-top:12px;font-size:22px">Fondasi Ubuntu, Linux Mint, dan Kali Linux.</p>
+    </div>
+    <div class="card a" style="--i:6">
+      <div class="tag">Tiga cabang pengembangan</div>
+      <div class="branches">
+        <div class="br"><span class="dot" style="background:var(--cyan)"></span><span class="nm">Stable</span><span class="ds">Rilis produksi, melalui freeze &amp; pengujian berbulan-bulan</span></div>
+        <div class="br"><span class="dot" style="background:var(--gold)"></span><span class="nm">Testing</span><span class="ds">Calon rilis stabil berikutnya</span></div>
+        <div class="br"><span class="dot" style="background:var(--red)"></span><span class="nm">Unstable</span><span class="ds">“Sid” — pengembangan berkelanjutan</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 -->
+<section class="slide" id="s3">
+  <div class="kicker a" style="--i:0">02 · Analisis Performa</div>
+  <h2 class="t a" style="--i:1">Ringan, adil, dan <em>stabil</em></h2>
+  <div class="grid perf">
+    <div class="card a" style="--i:2">
+      <h3><span class="ico">🧠</span>Memori</h3><div class="tag">Sumber daya</div>
+      <ul>
+        <li>Memori virtual: <b>demand paging</b>, page cache, buffer dinamis</li>
+        <li><b>Slab Allocator</b> (SLUB) menekan fragmentasi objek kernel kecil</li>
+        <li><b>OOM Killer</b> sebagai pertahanan terakhir tanpa kernel panic</li>
+      </ul>
+    </div>
+    <div class="card a" style="--i:3">
+      <h3><span class="ico">⚙️</span>CPU</h3><div class="tag">Penjadwalan</div>
+      <ul>
+        <li><b>CFS</b> &amp; <b>EEVDF</b> membagi waktu CPU secara adil</li>
+        <li>Afinitas CPU pada multi-core &amp; <b>NUMA</b> menekan overhead context switching</li>
+        <li>Varian <code class="i">linux-image-rt</code> (PREEMPT_RT) untuk latensi rendah</li>
+      </ul>
+      <span class="cite">Wong &amp; Tan (2008) · Karachatzis et al. (2023)</span>
+    </div>
+    <div class="card a" style="--i:4">
+      <h3><span class="ico">💾</span>I/O &amp; Berkas</h3><div class="tag">Penyimpanan</div>
+      <ul>
+        <li><b>ext4</b> (default), <b>XFS</b>, <b>Btrfs</b>, <b>ZFS</b></li>
+        <li>Scheduler <code class="i">mq-deadline</code> &amp; <code class="i">kyber</code> untuk SSD/NVMe</li>
+        <li>XFS unggul paralelisme tulis; ext4 unggul kesederhanaan; <b>journaling</b> jaga integritas</li>
+      </ul>
+    </div>
+  </div>
+  <div class="meter a" style="--i:5">
+    <div class="m"><div class="k">Memori</div><div class="v">Minim proses latar belakang</div></div>
+    <div class="m"><div class="k">Booting</div><div class="v">Layanan paralel via systemd</div></div>
+    <div class="m"><div class="k">Uptime</div><div class="v">Stable dibekukan, minim regresi</div></div>
+    <div class="m"><div class="k">CPU</div><div class="v">SMP &amp; NUMA multi-core</div></div>
+    <div class="m"><div class="k">Jaringan</div><div class="v">eBPF &amp; XDP, jutaan paket/detik</div></div>
+  </div>
+</section>
+
+<!-- 4 -->
+<section class="slide" id="s4">
+  <div class="kicker a" style="--i:0">03 · Optimasi &amp; Sistem Terdistribusi</div>
+  <h2 class="t a" style="--i:1">Dari satu mesin ke <em>satu klaster</em></h2>
+  <div class="grid opt">
+    <div class="card a" style="--i:2">
+      <h3>Teknik optimasi OS</h3>
+      <ul>
+        <li><b>sysctl</b>: swappiness, buffer TCP, BBR</li>
+        <li><b>Pangkas systemd</b>: <code class="i">systemctl disable</code></li>
+        <li><b>Paket ramping</b>: netinst &amp; <code class="i">apt autoremove</code></li>
+        <li><b>Mount</b> <code class="i">noatime</code> kurangi tulis SSD</li>
+        <li><b>limits.conf</b>: naikkan <code class="i">nofile</code> &amp; <code class="i">nproc</code></li>
+      </ul>
+    </div>
+    <div class="card a" style="--i:3">
+      <h3>Studi kasus: web server</h3>
+      <div class="code">
+        <div class="bar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><span>/etc/sysctl.conf</span></div>
+<pre><span class="k">vm.swappiness</span> = <span class="n">10</span>
+<span class="k">net.core.somaxconn</span> = <span class="n">4096</span>
+<span class="k">net.ipv4.tcp_congestion_control</span> = <span class="s">bbr</span>
+<span class="k">fs.file-max</span> = <span class="n">2097152</span></pre>
+      </div>
+      <p class="note">RAM diprioritaskan, antrean koneksi lebih besar, kirim data lebih efisien di latensi tinggi, dan batas file/soket dinaikkan.</p>
+    </div>
+    <div class="card a" style="--i:4">
+      <h3>Sistem terdistribusi</h3>
+      <ul>
+        <li><b>Container</b>: Docker, Podman, Kubernetes; image <code class="i">debian:bookworm-slim</code> <span class="mut">(Fachrudin &amp; Affandi, 2025)</span></li>
+        <li><b>HA</b>: Pacemaker, Corosync, HAProxy, Keepalived <span class="mut">(Ileana et al., 2024)</span></li>
+        <li><b>Storage</b>: Ceph, GlusterFS, MinIO</li>
+        <li><b>Otomasi</b>: Ansible, Terraform, Puppet</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 5 -->
+<section class="slide" id="s5">
+  <div class="kicker a" style="--i:0">04 · Perbandingan</div>
+  <h2 class="t a" style="--i:1">Debian vs <em>Mobile OS</em></h2>
+  <div class="a" style="--i:2">
+  <table>
+    <thead><tr><th>Aspek</th><th>Debian (Laptop/PC)</th><th>Android · iOS · HarmonyOS</th></tr></thead>
+    <tbody>
+      <tr><td>Daya</td><td>Performa berkelanjutan pada listrik AC maupun baterai besar</td><td>Agresif membatasi proses latar (doze mode) demi baterai seharian</td></tr>
+      <tr><td>Multitasking</td><td>Multitasking sejati, multi-window aktif bersamaan</td><td>Satu aplikasi utama di depan; latar sering dibekukan</td></tr>
+      <tr><td>Keamanan</td><td>Hak akses POSIX &amp; sudo; isolasi via container/AppArmor</td><td>Sandbox ketat per aplikasi + runtime permissions</td></tr>
+      <tr><td>Distribusi app</td><td>Repositori APT (.deb), Flatpak, Snap, atau build dari sumber</td><td>Toko resmi (Play Store, App Store, AppGallery) dengan peninjauan</td></tr>
+      <tr><td>Antarmuka</td><td>Papan ketik, trackpad, dan CLI</td><td>Layar sentuh, gestur, sensor gerak</td></tr>
+      <tr><td>Berkas</td><td>Direktori hierarkis terbuka (/etc, /var, /home)</td><td>Scoped storage, terisolasi antar-aplikasi</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="tnote a" style="--i:3">Android juga berkernel Linux, tetapi prioritasnya berbeda: <b style="color:#fff">kendali penuh</b> di PC vs <b style="color:#fff">efisiensi baterai &amp; kemudahan satu tangan</b> di perangkat bergerak.</p>
+</section>
+
+<!-- 6 -->
+<section class="slide" id="s6">
+  <div class="kicker a" style="--i:0">05 · Tren Riset</div>
+  <h2 class="t a" style="--i:1">Arah sistem operasi <em>masa depan</em></h2>
+  <div class="grid trend">
+    <div class="card a" style="--i:2"><span class="num">01</span><h3>Rust di dalam Kernel</h3><p>Bahasa aman memori mengurangi buffer overflow &amp; use-after-free tanpa mengorbankan performa.</p><span class="cite">Comprehensive J. of Science, 2026</span></div>
+    <div class="card a" style="--i:3"><span class="num">02</span><h3>eBPF</h3><p>Program aman &amp; efisien di ruang kernel untuk observabilitas, keamanan runtime, dan penjadwalan kustom.</p><span class="cite">IEEE AICIT, 2024</span></div>
+    <div class="card a" style="--i:4"><span class="num">03</span><h3>OS Immutable &amp; Atomik</h3><p>Sistem berkas read-only dengan pembaruan atomik: rollback mudah, perangkat edge lebih andal.</p></div>
+    <div class="card a" style="--i:5"><span class="num">04</span><h3>AI-Native OS</h3><p>Machine learning untuk alokasi daya, prediksi beban CPU, dan penjadwalan proses adaptif.</p></div>
+    <div class="card a" style="--i:6"><span class="num">05</span><h3>Unikernel &amp; MicroVM</h3><p>Lapisan abstraksi dipangkas; cold start hitungan milidetik dengan isolasi sekuat VM.</p></div>
+    <div class="card a" style="--i:7"><span class="num">06</span><h3>Heterogeneous &amp; Confidential</h3><p>Dukungan NPU/GPU transparan dan enkripsi memori (TEE) yang melindungi data dari admin cloud.</p></div>
+  </div>
+</section>
+
+<!-- 7 -->
+<section class="slide" id="s7">
+  <div class="kicker a" style="--i:0">06 · Kesimpulan &amp; Daftar Pustaka</div>
+  <h2 class="t a" style="--i:1">Stabil hari ini, <em>siap besok</em></h2>
+  <div class="grid end">
+    <div>
+      <div class="conc">
+        <div class="row a" style="--i:2"><span class="nn">01</span><div><div class="tt">Unggul secara fundamental</div><div class="dd">Stabilitas, efisiensi sumber daya, dan fleksibel untuk optimasi serta sistem terdistribusi.</div></div></div>
+        <div class="row a" style="--i:3"><span class="nn">02</span><div><div class="tt">Beda prioritas dari Mobile OS</div><div class="dd">Manajemen daya, model multitasking, dan kendali pengguna atas sistem.</div></div></div>
+        <div class="row a" style="--i:4"><span class="nn">03</span><div><div class="tt">Ekosistem makin kuat</div><div class="dd">Rust, eBPF, OS immutable, dan confidential computing memperkuat arah Linux &amp; Debian.</div></div></div>
+      </div>
+      <div class="thanks a" style="--i:5">Terima kasih<span>.</span> <span class="mut mono" style="font-size:24px;font-weight:400;color:var(--mut)">— Ammar Jannavi · 51250024</span></div>
+    </div>
+    <div class="card refs a" style="--i:3;padding:28px 32px">
+      <div class="tag">Daftar pustaka</div>
+      <ol>
+        <li>Wong, C. S., Tan, I., Kumari, R. D., &amp; Wey, F. (2008). Fairness and interactive performance of O(1) and CFS Linux kernel schedulers. <i>ITSIM</i>. 10.1109/ITSIM.2008.4631872</li>
+        <li>Karachatzis, P., Ruh, J., &amp; Craciunas, S. S. (2023). An evaluation of time-triggered scheduling in the Linux kernel. <i>RTNS</i>. 10.1145/3575757.3593660</li>
+        <li>Fachrudin, M. R., &amp; Affandi, A. S. (2025). Implementation and analysis of container image optimization using Alpine Linux and multi-stage builds. <i>Teknika, 14</i>(1). 10.34148/teknika.v14i1.1118</li>
+        <li>Ileana, M., Maria Ioana, O., &amp; Marian, C. (2024). Using Docker Swarm to improve performance in distributed web systems. <i>DAS</i>. 10.1109/DAS61944.2024.10541234</li>
+        <li>IEEE AICIT. (2024). eBPF: Pioneering kernel programmability and system observability. <i>AICIT</i>. 10.1109/AICIT62434.2024.10730620</li>
+        <li>Comprehensive Journal of Science. (2026). Memory safety in kernel development: Rust- vs C-based approaches. 10.65405/zhcpaq10</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<div id="foot"><span>DEBIAN GNU/LINUX · SISTEM OPERASI</span><span id="cnt">1 / 7</span></div>
+</div>
+</div>
+
+<div id="dots"></div>
+<div id="nav"><button id="prev" aria-label="Sebelumnya">←</button><button id="next" aria-label="Berikutnya">→</button><button id="fs" aria-label="Layar penuh">⛶</button></div>
+
+<script>
+(function(){
+  var stage=document.getElementById('stage'),slides=[].slice.call(document.querySelectorAll('.slide')),
+      dots=document.getElementById('dots'),cnt=document.getElementById('cnt'),prog=document.getElementById('progress'),cur=-1;
+  function fit(){var s=Math.min(innerWidth/1920,innerHeight/1080);stage.style.transform='scale('+s+')';}
+  addEventListener('resize',fit);fit();
+  slides.forEach(function(_,i){var d=document.createElement('i');d.onclick=function(){go(i)};dots.appendChild(d);});
+  function go(n){
+    n=Math.max(0,Math.min(slides.length-1,n));if(n===cur)return;
+    slides.forEach(function(s,i){s.classList.toggle('active',i===n);s.classList.toggle('prev',i<n);});
+    [].forEach.call(dots.children,function(d,i){d.classList.toggle('on',i===n)});
+    cnt.textContent=(n+1)+' / '+slides.length;
+    prog.style.width=((n+1)/slides.length*100)+'%';
+    cur=n;try{history.replaceState(null,'','#'+(n+1))}catch(e){}
+  }
+  function next(){go(cur+1)}function prev(){go(cur-1)}
+  document.getElementById('next').onclick=next;document.getElementById('prev').onclick=prev;
+  document.getElementById('fs').onclick=function(){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen()};
+  addEventListener('keydown',function(e){
+    if(['ArrowRight','ArrowDown','PageDown',' ','Enter'].indexOf(e.key)>-1){e.preventDefault();next()}
+    else if(['ArrowLeft','ArrowUp','PageUp','Backspace'].indexOf(e.key)>-1){e.preventDefault();prev()}
+    else if(e.key==='Home')go(0);else if(e.key==='End')go(slides.length-1);
+    else if(e.key==='f'||e.key==='F')document.getElementById('fs').click();
+  });
+  var x0=null;
+  addEventListener('touchstart',function(e){x0=e.touches[0].clientX},{passive:true});
+  addEventListener('touchend',function(e){if(x0===null)return;var dx=e.changedTouches[0].clientX-x0;if(Math.abs(dx)>50)dx<0?next():prev();x0=null});
+  addEventListener('wheel',function(e){if(Math.abs(e.deltaY)<30)return;clearTimeout(go._t);go._t=setTimeout(function(){e.deltaY>0?next():prev()},60)},{passive:true});
+  var h=parseInt(location.hash.slice(1),10);go(h>0?h-1:0);
+})();
+</script>
+</body>
+</html>
